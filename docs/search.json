@@ -1,0 +1,212 @@
+[
+  {
+    "objectID": "local/index.html",
+    "href": "local/index.html",
+    "title": "Utilisation locale",
+    "section": "",
+    "text": "Le dépôt contient un outil Shiny interactif (local/boole_carte.qmd) qui permet d’uploader n’importe quelle carte PNG et d’explorer librement les paramètres λ, E[R] et la loi du rayon en temps réel."
+  },
+  {
+    "objectID": "local/index.html#prérequis",
+    "href": "local/index.html#prérequis",
+    "title": "Utilisation locale",
+    "section": "Prérequis",
+    "text": "Prérequis\ninstall.packages(c(\"shiny\", \"png\", \"ggplot2\", \"dplyr\", \"plotly\"))"
+  },
+  {
+    "objectID": "local/index.html#lancement",
+    "href": "local/index.html#lancement",
+    "title": "Utilisation locale",
+    "section": "Lancement",
+    "text": "Lancement\n\nCloner le dépôt :\n\ngit clone https://github.com/&lt;utilisateur&gt;/&lt;depot&gt;.git\ncd &lt;depot&gt;\n\nOuvrir local/boole_carte.qmd dans RStudio et cliquer Run Document, ou depuis le terminal :\n\nquarto preview local/boole_carte.qmd\n\nUploader une image PNG où l’eau apparaît en bleu (canal B &gt; canal G) et ajuster les paramètres via les curseurs."
+  },
+  {
+    "objectID": "local/index.html#format-dimage-accepté",
+    "href": "local/index.html#format-dimage-accepté",
+    "title": "Utilisation locale",
+    "section": "Format d’image accepté",
+    "text": "Format d’image accepté\n\nPNG couleur (≥ 3 canaux)\nL’eau doit apparaître en bleu : critère de détection \\(B - G &gt; 10\\) et \\(R &lt; 190\\)\nLes cartes issues de Google Maps (fond bleu standard) fonctionnent bien"
+  },
+  {
+    "objectID": "scenarios/hawai.html",
+    "href": "scenarios/hawai.html",
+    "title": "Hawaï",
+    "section": "",
+    "text": "La grande île d’Hawaï — île volcanique compacte au centre du Pacifique. La terre représente environ 45% de la grille."
+  },
+  {
+    "objectID": "scenarios/hawai.html#carte-originale",
+    "href": "scenarios/hawai.html#carte-originale",
+    "title": "Hawaï",
+    "section": "Carte originale",
+    "text": "Carte originale"
+  },
+  {
+    "objectID": "scenarios/hawai.html#cas-1-λ-0.005-r-exp1μ",
+    "href": "scenarios/hawai.html#cas-1-λ-0.005-r-exp1μ",
+    "title": "Hawaï",
+    "section": "Cas 1 — λ = 0.005 · R ~ Exp(1/μ)",
+    "text": "Cas 1 — λ = 0.005 · R ~ Exp(1/μ)"
+  },
+  {
+    "objectID": "scenarios/hawai.html#cas-2-λ-0.02-r-exp1μ",
+    "href": "scenarios/hawai.html#cas-2-λ-0.02-r-exp1μ",
+    "title": "Hawaï",
+    "section": "Cas 2 — λ = 0.02 · R ~ Exp(1/μ)",
+    "text": "Cas 2 — λ = 0.02 · R ~ Exp(1/μ)"
+  },
+  {
+    "objectID": "scenarios/hawai.html#cas-3-λ-0.005-r-constant",
+    "href": "scenarios/hawai.html#cas-3-λ-0.005-r-constant",
+    "title": "Hawaï",
+    "section": "Cas 3 — λ = 0.005 · R constant",
+    "text": "Cas 3 — λ = 0.005 · R constant"
+  },
+  {
+    "objectID": "scenarios/hawai.html#cas-4-λ-0.02-r-constant",
+    "href": "scenarios/hawai.html#cas-4-λ-0.02-r-constant",
+    "title": "Hawaï",
+    "section": "Cas 4 — λ = 0.02 · R constant",
+    "text": "Cas 4 — λ = 0.02 · R constant"
+  },
+  {
+    "objectID": "scenarios/hawai.html#résumé",
+    "href": "scenarios/hawai.html#résumé",
+    "title": "Hawaï",
+    "section": "Résumé",
+    "text": "Résumé\n\n\n\n\n\n\n\n\n\n\n\nCas\nPoints simulés\n% couvert (sim.)\n% couvert (théorique)\n\n\n\n\nλ = 0.005 · R ~ Exp(1/μ)\n243\n59.5\n54.4\n\n\nλ = 0.02 · R ~ Exp(1/μ)\n931\n93.7\n95.7\n\n\nλ = 0.005 · R constant\n243\n34.7\n32.5\n\n\nλ = 0.02 · R constant\n931\n79.7\n79.2"
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Processus Booléen sur carte",
+    "section": "",
+    "text": "Un processus Booléen (ou modèle de disques aléatoires) est un modèle de géométrie stochastique simple :\n\nLes centres des disques suivent un processus de Poisson d’intensité \\(\\lambda\\) sur la zone de terre.\nChaque centre reçoit un rayon \\(R\\) tiré indépendamment selon une loi choisie.\nLa couverture d’une cellule de terre est l’événement qu’elle soit contenue dans au moins un disque.\n\nLa proportion de terre couverte converge, quand la résolution augmente, vers :\n\\[\np_{\\text{couv}} = 1 - e^{-\\lambda \\cdot \\pi \\mathbb{E}[R^2]}\n\\]"
+  },
+  {
+    "objectID": "index.html#modèle",
+    "href": "index.html#modèle",
+    "title": "Processus Booléen sur carte",
+    "section": "",
+    "text": "Un processus Booléen (ou modèle de disques aléatoires) est un modèle de géométrie stochastique simple :\n\nLes centres des disques suivent un processus de Poisson d’intensité \\(\\lambda\\) sur la zone de terre.\nChaque centre reçoit un rayon \\(R\\) tiré indépendamment selon une loi choisie.\nLa couverture d’une cellule de terre est l’événement qu’elle soit contenue dans au moins un disque.\n\nLa proportion de terre couverte converge, quand la résolution augmente, vers :\n\\[\np_{\\text{couv}} = 1 - e^{-\\lambda \\cdot \\pi \\mathbb{E}[R^2]}\n\\]"
+  },
+  {
+    "objectID": "index.html#paramètres-explorés",
+    "href": "index.html#paramètres-explorés",
+    "title": "Processus Booléen sur carte",
+    "section": "Paramètres explorés",
+    "text": "Paramètres explorés\nChaque scénario présente 4 cas de figure issus de la combinaison de deux niveaux d’intensité et deux lois de rayon :\n\n\n\nCas\nIntensité \\(\\lambda\\)\nLoi du rayon\n\n\n\n\n1\n0.005\n\\(R \\sim \\text{Exp}(1/\\mu)\\)\n\n\n2\n0.02\n\\(R \\sim \\text{Exp}(1/\\mu)\\)\n\n\n3\n0.005\n\\(R = \\mu\\) (constant)\n\n\n4\n0.02\n\\(R = \\mu\\) (constant)\n\n\n\nL’espérance du rayon est fixée à \\(\\mu = 5\\) cellules dans tous les cas. Les deux lois ont la même espérance \\(\\mathbb{E}[R]\\), mais des seconds moments différents : \\(\\mathbb{E}[R^2_{\\text{Exp}}] = 2\\mu^2\\) contre \\(\\mathbb{E}[R^2_{\\text{const}}] = \\mu^2\\), ce qui se traduit par une couverture théoriquement plus élevée avec la loi exponentielle."
+  },
+  {
+    "objectID": "index.html#scénarios",
+    "href": "index.html#scénarios",
+    "title": "Processus Booléen sur carte",
+    "section": "Scénarios",
+    "text": "Scénarios\n\nCorse & Sardaigne — deux îles méditerranéennes entourées d’océan\nHawaï — grande île volcanique compacte\nNord Québec — territoire continental parsemé de lacs"
+  },
+  {
+    "objectID": "index.html#code-source",
+    "href": "index.html#code-source",
+    "title": "Processus Booléen sur carte",
+    "section": "Code source",
+    "text": "Code source\nLe dépôt contient également un outil interactif (Shiny) permettant d’uploader une carte personnalisée et d’explorer librement les paramètres. Voir la page Utilisation locale."
+  },
+  {
+    "objectID": "scenarios/corse-sardaigne.html",
+    "href": "scenarios/corse-sardaigne.html",
+    "title": "Corse & Sardaigne",
+    "section": "",
+    "text": "Deux îles méditerranéennes — Corse au nord, Sardaigne au sud — entourées d’une large étendue d’eau. La terre représente environ 42% de la grille."
+  },
+  {
+    "objectID": "scenarios/corse-sardaigne.html#carte-originale",
+    "href": "scenarios/corse-sardaigne.html#carte-originale",
+    "title": "Corse & Sardaigne",
+    "section": "Carte originale",
+    "text": "Carte originale"
+  },
+  {
+    "objectID": "scenarios/corse-sardaigne.html#cas-1-λ-0.005-r-exp1μ",
+    "href": "scenarios/corse-sardaigne.html#cas-1-λ-0.005-r-exp1μ",
+    "title": "Corse & Sardaigne",
+    "section": "Cas 1 — λ = 0.005 · R ~ Exp(1/μ)",
+    "text": "Cas 1 — λ = 0.005 · R ~ Exp(1/μ)"
+  },
+  {
+    "objectID": "scenarios/corse-sardaigne.html#cas-2-λ-0.02-r-exp1μ",
+    "href": "scenarios/corse-sardaigne.html#cas-2-λ-0.02-r-exp1μ",
+    "title": "Corse & Sardaigne",
+    "section": "Cas 2 — λ = 0.02 · R ~ Exp(1/μ)",
+    "text": "Cas 2 — λ = 0.02 · R ~ Exp(1/μ)"
+  },
+  {
+    "objectID": "scenarios/corse-sardaigne.html#cas-3-λ-0.005-r-constant",
+    "href": "scenarios/corse-sardaigne.html#cas-3-λ-0.005-r-constant",
+    "title": "Corse & Sardaigne",
+    "section": "Cas 3 — λ = 0.005 · R constant",
+    "text": "Cas 3 — λ = 0.005 · R constant"
+  },
+  {
+    "objectID": "scenarios/corse-sardaigne.html#cas-4-λ-0.02-r-constant",
+    "href": "scenarios/corse-sardaigne.html#cas-4-λ-0.02-r-constant",
+    "title": "Corse & Sardaigne",
+    "section": "Cas 4 — λ = 0.02 · R constant",
+    "text": "Cas 4 — λ = 0.02 · R constant"
+  },
+  {
+    "objectID": "scenarios/corse-sardaigne.html#résumé",
+    "href": "scenarios/corse-sardaigne.html#résumé",
+    "title": "Corse & Sardaigne",
+    "section": "Résumé",
+    "text": "Résumé\n\n\n\n\n\n\n\n\n\n\n\nCas\nPoints simulés\n% couvert (sim.)\n% couvert (théorique)\n\n\n\n\nλ = 0.005 · R ~ Exp(1/μ)\n231\n55.8\n54.4\n\n\nλ = 0.02 · R ~ Exp(1/μ)\n886\n93.5\n95.7\n\n\nλ = 0.005 · R constant\n231\n32.5\n32.5\n\n\nλ = 0.02 · R constant\n886\n75.8\n79.2"
+  },
+  {
+    "objectID": "scenarios/nord-quebec.html",
+    "href": "scenarios/nord-quebec.html",
+    "title": "Nord Québec",
+    "section": "",
+    "text": "Territoire du nord québécois : la terre domine, parsemée de nombreux lacs et cours d’eau. La terre représente environ 90% de la grille."
+  },
+  {
+    "objectID": "scenarios/nord-quebec.html#carte-originale",
+    "href": "scenarios/nord-quebec.html#carte-originale",
+    "title": "Nord Québec",
+    "section": "Carte originale",
+    "text": "Carte originale"
+  },
+  {
+    "objectID": "scenarios/nord-quebec.html#cas-1-λ-0.005-r-exp1μ",
+    "href": "scenarios/nord-quebec.html#cas-1-λ-0.005-r-exp1μ",
+    "title": "Nord Québec",
+    "section": "Cas 1 — λ = 0.005 · R ~ Exp(1/μ)",
+    "text": "Cas 1 — λ = 0.005 · R ~ Exp(1/μ)"
+  },
+  {
+    "objectID": "scenarios/nord-quebec.html#cas-2-λ-0.02-r-exp1μ",
+    "href": "scenarios/nord-quebec.html#cas-2-λ-0.02-r-exp1μ",
+    "title": "Nord Québec",
+    "section": "Cas 2 — λ = 0.02 · R ~ Exp(1/μ)",
+    "text": "Cas 2 — λ = 0.02 · R ~ Exp(1/μ)"
+  },
+  {
+    "objectID": "scenarios/nord-quebec.html#cas-3-λ-0.005-r-constant",
+    "href": "scenarios/nord-quebec.html#cas-3-λ-0.005-r-constant",
+    "title": "Nord Québec",
+    "section": "Cas 3 — λ = 0.005 · R constant",
+    "text": "Cas 3 — λ = 0.005 · R constant"
+  },
+  {
+    "objectID": "scenarios/nord-quebec.html#cas-4-λ-0.02-r-constant",
+    "href": "scenarios/nord-quebec.html#cas-4-λ-0.02-r-constant",
+    "title": "Nord Québec",
+    "section": "Cas 4 — λ = 0.02 · R constant",
+    "text": "Cas 4 — λ = 0.02 · R constant"
+  },
+  {
+    "objectID": "scenarios/nord-quebec.html#résumé",
+    "href": "scenarios/nord-quebec.html#résumé",
+    "title": "Nord Québec",
+    "section": "Résumé",
+    "text": "Résumé\n\n\n\n\n\n\n\n\n\n\n\nCas\nPoints simulés\n% couvert (sim.)\n% couvert (théorique)\n\n\n\n\nλ = 0.005 · R ~ Exp(1/μ)\n477\n49.9\n54.4\n\n\nλ = 0.02 · R ~ Exp(1/μ)\n1850\n94.8\n95.7\n\n\nλ = 0.005 · R constant\n477\n31.4\n32.5\n\n\nλ = 0.02 · R constant\n1850\n77.5\n79.2"
+  }
+]
