@@ -1,0 +1,17 @@
+{
+  "hash": "cbe0b9c367dacfa69651fc419ab635c2",
+  "result": {
+    "engine": "knitr",
+    "markdown": "---\ntitle: \"Nord Québec\"\n---\n\n\n::: {.cell}\n\n:::\n\n\nTerritoire du nord québécois : la terre domine, parsemée de nombreux lacs et cours d'eau.\nLa terre représente environ 90% de la grille.\n\n> **Note** : la carte utilise des teintes très proches pour la terre (vert-menthe pâle)\n> et l'eau (bleu-turquoise clair). Si la proportion de terre paraît aberrante,\n> ajuster le seuil de détection dans `creer_grille()` (`B - G > 10`, `R < 190`).\n\n## Carte originale\n\n\n::: {.cell}\n::: {.cell-output-display}\n![](nord-quebec_files/figure-html/carte-originale-1.png){width=100%}\n:::\n:::\n\n\n---\n\n## Cas 1 — λ = 0.005 · R ~ Exp(1/μ)\n\n\n::: {.cell}\n::: {.cell-output-display}\n![](nord-quebec_files/figure-html/sim-1-1.png){width=100%}\n:::\n:::\n\n\n\n::: {.cell}\n::: {.cell-output-display}\n![](nord-quebec_files/figure-html/hm-1-1.png){width=100%}\n:::\n:::\n\n\n---\n\n## Cas 2 — λ = 0.02 · R ~ Exp(1/μ)\n\n\n::: {.cell}\n::: {.cell-output-display}\n![](nord-quebec_files/figure-html/sim-2-1.png){width=100%}\n:::\n:::\n\n\n\n::: {.cell}\n::: {.cell-output-display}\n![](nord-quebec_files/figure-html/hm-2-1.png){width=100%}\n:::\n:::\n\n\n---\n\n## Cas 3 — λ = 0.005 · R constant\n\n\n::: {.cell}\n::: {.cell-output-display}\n![](nord-quebec_files/figure-html/sim-3-1.png){width=100%}\n:::\n:::\n\n\n\n::: {.cell}\n::: {.cell-output-display}\n![](nord-quebec_files/figure-html/hm-3-1.png){width=100%}\n:::\n:::\n\n\n---\n\n## Cas 4 — λ = 0.02 · R constant\n\n\n::: {.cell}\n::: {.cell-output-display}\n![](nord-quebec_files/figure-html/sim-4-1.png){width=100%}\n:::\n:::\n\n\n\n::: {.cell}\n::: {.cell-output-display}\n![](nord-quebec_files/figure-html/hm-4-1.png){width=100%}\n:::\n:::\n\n\n---\n\n## Résumé\n\n\n::: {.cell}\n::: {.cell-output-display}\n\n\n|Cas                      | Points simulés| % couvert (sim.)| % couvert (théorique)|\n|:------------------------|--------------:|----------------:|---------------------:|\n|λ = 0.005 · R ~ Exp(1/μ) |            477|             49.9|                  54.4|\n|λ = 0.02 · R ~ Exp(1/μ)  |           1850|             94.8|                  95.7|\n|λ = 0.005 · R constant   |            477|             31.4|                  32.5|\n|λ = 0.02 · R constant    |           1850|             77.5|                  79.2|\n\n\n:::\n:::\n\n",
+    "supporting": [
+      "nord-quebec_files"
+    ],
+    "filters": [
+      "rmarkdown/pagebreak.lua"
+    ],
+    "includes": {},
+    "engineDependencies": {},
+    "preserve": {},
+    "postProcess": true
+  }
+}

@@ -1,0 +1,40 @@
+project:
+  type: website
+  output-dir: _site
+  render:
+    - index.qmd
+    - scenarios/corse-sardaigne.qmd
+    - scenarios/hawai.qmd
+    - scenarios/nord-quebec.qmd
+    - local/index.qmd
+
+website:
+  title: "Processus Booléen sur carte"
+  navbar:
+    left:
+      - href: index.qmd
+        text: Accueil
+      - text: Scénarios
+        menu:
+          - href: scenarios/corse-sardaigne.qmd
+            text: Corse & Sardaigne
+          - href: scenarios/hawai.qmd
+            text: Hawaï
+          - href: scenarios/nord-quebec.qmd
+            text: Nord Québec
+      - href: local/index.qmd
+        text: Utilisation locale
+
+format:
+  html:
+    theme: flatly
+    toc: true
+
+execute:
+  echo: false
+  warning: false
+  message: false
+
+knitr:
+  opts_chunk:
+    out.width: "100%"

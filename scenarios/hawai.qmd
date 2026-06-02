@@ -1,0 +1,156 @@
+---
+title: "Hawaï"
+---
+
+```{r setup}
+source("../boole_fonctions.R")
+
+IMAGE_FILE <- "../Carte/Hawai.png"
+MU_RAYON   <- 5
+GRAINE     <- 42
+N_CELLULES <- 100000L
+N_HM       <- 10000L
+N_REP      <- 1000L
+
+cas <- list(
+  list(lambda = 0.005, loi = "expo",     label = "λ = 0.005 · R ~ Exp(1/μ)"),
+  list(lambda = 0.02,  loi = "expo",     label = "λ = 0.02 · R ~ Exp(1/μ)"),
+  list(lambda = 0.005, loi = "constant", label = "λ = 0.005 · R constant"),
+  list(lambda = 0.02,  loi = "constant", label = "λ = 0.02 · R constant")
+)
+
+gd    <- creer_grille(IMAGE_FILE, N_CELLULES)
+gd_hm <- creer_grille(IMAGE_FILE, N_HM)
+
+FIG_W     <- 7
+FIG_H_SIM <- FIG_W * gd$m    / gd$n    + 1.2
+FIG_H_HM  <- FIG_W * gd_hm$m / gd_hm$n + 1.2
+```
+
+La grande île d'Hawaï — île volcanique compacte au centre du Pacifique.
+La terre représente environ `r round(100 * gd$n_terre / (gd$m * gd$n))`% de la grille.
+
+## Carte originale
+
+```{r carte-originale}
+#| fig-width: !expr FIG_W
+#| fig-height: !expr FIG_H_SIM
+tracer_boole(gd$cells, "orig",
+             sprintf("Hawaï — %d × %d cellules", gd$m, gd$n),
+             m = gd$m, n = gd$n)
+```
+
+---
+
+## Cas 1 — λ = 0.005 · R ~ Exp(1/μ)
+
+```{r sim-1}
+#| fig-width: !expr FIG_W
+#| fig-height: !expr FIG_H_SIM
+sim1 <- simuler_boole(gd, 0.005, MU_RAYON, "expo", GRAINE)
+tracer_boole(sim1$cells, "bool",
+             sprintf("λ=0.005  E[R]=5  R~Exp  →  %d pts  (%.1f %% couvert)",
+                     sim1$stats$n_pts, sim1$stats$pct_couv),
+             pts_df = sim1$pts, m = gd$m, n = gd$n)
+```
+
+```{r hm-1}
+#| fig-width: !expr FIG_W
+#| fig-height: !expr FIG_H_HM
+hm1 <- heatmap_couverture(gd_hm, 0.005, MU_RAYON, "expo", N_REP, GRAINE)
+tracer_heatmap(hm1,
+               sprintf("P(couvert) empirique — %d rép.  (théorique : %.2f)",
+                       N_REP, p_couv_th(0.005, MU_RAYON, "expo")),
+               m = gd_hm$m, n = gd_hm$n)
+```
+
+---
+
+## Cas 2 — λ = 0.02 · R ~ Exp(1/μ)
+
+```{r sim-2}
+#| fig-width: !expr FIG_W
+#| fig-height: !expr FIG_H_SIM
+sim2 <- simuler_boole(gd, 0.02, MU_RAYON, "expo", GRAINE)
+tracer_boole(sim2$cells, "bool",
+             sprintf("λ=0.02  E[R]=5  R~Exp  →  %d pts  (%.1f %% couvert)",
+                     sim2$stats$n_pts, sim2$stats$pct_couv),
+             pts_df = sim2$pts, m = gd$m, n = gd$n)
+```
+
+```{r hm-2}
+#| fig-width: !expr FIG_W
+#| fig-height: !expr FIG_H_HM
+hm2 <- heatmap_couverture(gd_hm, 0.02, MU_RAYON, "expo", N_REP, GRAINE)
+tracer_heatmap(hm2,
+               sprintf("P(couvert) empirique — %d rép.  (théorique : %.2f)",
+                       N_REP, p_couv_th(0.02, MU_RAYON, "expo")),
+               m = gd_hm$m, n = gd_hm$n)
+```
+
+---
+
+## Cas 3 — λ = 0.005 · R constant
+
+```{r sim-3}
+#| fig-width: !expr FIG_W
+#| fig-height: !expr FIG_H_SIM
+sim3 <- simuler_boole(gd, 0.005, MU_RAYON, "constant", GRAINE)
+tracer_boole(sim3$cells, "bool",
+             sprintf("λ=0.005  R=5  constant  →  %d pts  (%.1f %% couvert)",
+                     sim3$stats$n_pts, sim3$stats$pct_couv),
+             pts_df = sim3$pts, m = gd$m, n = gd$n)
+```
+
+```{r hm-3}
+#| fig-width: !expr FIG_W
+#| fig-height: !expr FIG_H_HM
+hm3 <- heatmap_couverture(gd_hm, 0.005, MU_RAYON, "constant", N_REP, GRAINE)
+tracer_heatmap(hm3,
+               sprintf("P(couvert) empirique — %d rép.  (théorique : %.2f)",
+                       N_REP, p_couv_th(0.005, MU_RAYON, "constant")),
+               m = gd_hm$m, n = gd_hm$n)
+```
+
+---
+
+## Cas 4 — λ = 0.02 · R constant
+
+```{r sim-4}
+#| fig-width: !expr FIG_W
+#| fig-height: !expr FIG_H_SIM
+sim4 <- simuler_boole(gd, 0.02, MU_RAYON, "constant", GRAINE)
+tracer_boole(sim4$cells, "bool",
+             sprintf("λ=0.02  R=5  constant  →  %d pts  (%.1f %% couvert)",
+                     sim4$stats$n_pts, sim4$stats$pct_couv),
+             pts_df = sim4$pts, m = gd$m, n = gd$n)
+```
+
+```{r hm-4}
+#| fig-width: !expr FIG_W
+#| fig-height: !expr FIG_H_HM
+hm4 <- heatmap_couverture(gd_hm, 0.02, MU_RAYON, "constant", N_REP, GRAINE)
+tracer_heatmap(hm4,
+               sprintf("P(couvert) empirique — %d rép.  (théorique : %.2f)",
+                       N_REP, p_couv_th(0.02, MU_RAYON, "constant")),
+               m = gd_hm$m, n = gd_hm$n)
+```
+
+---
+
+## Résumé
+
+```{r stats-table}
+stats_df <- data.frame(
+  Cas      = sapply(cas, `[[`, "label"),
+  Pts      = c(sim1$stats$n_pts,    sim2$stats$n_pts,
+               sim3$stats$n_pts,    sim4$stats$n_pts),
+  Pct_emp  = round(c(sim1$stats$pct_couv, sim2$stats$pct_couv,
+                     sim3$stats$pct_couv, sim4$stats$pct_couv), 1),
+  Pct_th   = round(100 * sapply(cas, function(c)
+                     p_couv_th(c$lambda, MU_RAYON, c$loi)), 1)
+)
+knitr::kable(stats_df,
+             col.names = c("Cas", "Points simulés", "% couvert (sim.)", "% couvert (théorique)"),
+             align = c("l", "r", "r", "r"))
+```

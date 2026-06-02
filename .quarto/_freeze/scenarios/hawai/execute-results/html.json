@@ -1,0 +1,17 @@
+{
+  "hash": "f9a9402763860ce2090d59fe6feb05d6",
+  "result": {
+    "engine": "knitr",
+    "markdown": "---\ntitle: \"Hawaï\"\n---\n\n\n::: {.cell}\n\n:::\n\n\nLa grande île d'Hawaï — île volcanique compacte au centre du Pacifique.\nLa terre représente environ 45% de la grille.\n\n## Carte originale\n\n\n::: {.cell}\n::: {.cell-output-display}\n![](hawai_files/figure-html/carte-originale-1.png){width=100%}\n:::\n:::\n\n\n---\n\n## Cas 1 — λ = 0.005 · R ~ Exp(1/μ)\n\n\n::: {.cell}\n::: {.cell-output-display}\n![](hawai_files/figure-html/sim-1-1.png){width=100%}\n:::\n:::\n\n\n\n::: {.cell}\n::: {.cell-output-display}\n![](hawai_files/figure-html/hm-1-1.png){width=100%}\n:::\n:::\n\n\n---\n\n## Cas 2 — λ = 0.02 · R ~ Exp(1/μ)\n\n\n::: {.cell}\n::: {.cell-output-display}\n![](hawai_files/figure-html/sim-2-1.png){width=100%}\n:::\n:::\n\n\n\n::: {.cell}\n::: {.cell-output-display}\n![](hawai_files/figure-html/hm-2-1.png){width=100%}\n:::\n:::\n\n\n---\n\n## Cas 3 — λ = 0.005 · R constant\n\n\n::: {.cell}\n::: {.cell-output-display}\n![](hawai_files/figure-html/sim-3-1.png){width=100%}\n:::\n:::\n\n\n\n::: {.cell}\n::: {.cell-output-display}\n![](hawai_files/figure-html/hm-3-1.png){width=100%}\n:::\n:::\n\n\n---\n\n## Cas 4 — λ = 0.02 · R constant\n\n\n::: {.cell}\n::: {.cell-output-display}\n![](hawai_files/figure-html/sim-4-1.png){width=100%}\n:::\n:::\n\n\n\n::: {.cell}\n::: {.cell-output-display}\n![](hawai_files/figure-html/hm-4-1.png){width=100%}\n:::\n:::\n\n\n---\n\n## Résumé\n\n\n::: {.cell}\n::: {.cell-output-display}\n\n\n|Cas                      | Points simulés| % couvert (sim.)| % couvert (théorique)|\n|:------------------------|--------------:|----------------:|---------------------:|\n|λ = 0.005 · R ~ Exp(1/μ) |            243|             59.5|                  54.4|\n|λ = 0.02 · R ~ Exp(1/μ)  |            931|             93.7|                  95.7|\n|λ = 0.005 · R constant   |            243|             34.7|                  32.5|\n|λ = 0.02 · R constant    |            931|             79.7|                  79.2|\n\n\n:::\n:::\n\n",
+    "supporting": [
+      "hawai_files"
+    ],
+    "filters": [
+      "rmarkdown/pagebreak.lua"
+    ],
+    "includes": {},
+    "engineDependencies": {},
+    "preserve": {},
+    "postProcess": true
+  }
+}

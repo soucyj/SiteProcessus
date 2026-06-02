@@ -1,0 +1,36 @@
+---
+title: "Utilisation locale"
+---
+
+Le dépôt contient un outil Shiny interactif (`local/boole_carte.qmd`)
+qui permet d'uploader n'importe quelle carte PNG et d'explorer librement
+les paramètres λ, E[R] et la loi du rayon en temps réel.
+
+## Prérequis
+
+```r
+install.packages(c("shiny", "png", "ggplot2", "dplyr", "plotly"))
+```
+
+## Lancement
+
+1. Cloner le dépôt :
+```bash
+git clone https://github.com/<utilisateur>/<depot>.git
+cd <depot>
+```
+
+2. Ouvrir `local/boole_carte.qmd` dans RStudio et cliquer **Run Document**,
+   ou depuis le terminal :
+```bash
+quarto preview local/boole_carte.qmd
+```
+
+3. Uploader une image PNG où l'eau apparaît en bleu (canal B > canal G)
+   et ajuster les paramètres via les curseurs.
+
+## Format d'image accepté
+
+- PNG couleur (≥ 3 canaux)
+- L'eau doit apparaître en bleu : critère de détection $B - G > 10$ et $R < 190$
+- Les cartes issues de Google Maps (fond bleu standard) fonctionnent bien

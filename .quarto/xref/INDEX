@@ -1,0 +1,17 @@
+{
+  "index.qmd": {
+    "index.html": "ca050a46"
+  },
+  "scenarios/corse-sardaigne.qmd": {
+    "corse-sardaigne.html": "28d95d39"
+  },
+  "scenarios/hawai.qmd": {
+    "hawai.html": "26c890d4"
+  },
+  "scenarios/nord-quebec.qmd": {
+    "nord-quebec.html": "113a5061"
+  },
+  "local/index.qmd": {
+    "index.html": "106398f6"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "hash": "0205b3067fc9a70c5348cf931f000a76",
+  "result": {
+    "engine": "knitr",
+    "markdown": "---\ntitle: \"Corse & Sardaigne\"\n---\n\n\n::: {.cell}\n\n:::\n\n\nDeux îles méditerranéennes — Corse au nord, Sardaigne au sud —\nentourées d'une large étendue d'eau.\nLa terre représente environ 42% de la grille.\n\n## Carte originale\n\n\n::: {.cell}\n::: {.cell-output-display}\n![](corse-sardaigne_files/figure-html/carte-originale-1.png){width=100%}\n:::\n:::\n\n\n---\n\n## Cas 1 — λ = 0.005 · R ~ Exp(1/μ)\n\n\n::: {.cell}\n::: {.cell-output-display}\n![](corse-sardaigne_files/figure-html/sim-1-1.png){width=100%}\n:::\n:::\n\n\n\n::: {.cell}\n::: {.cell-output-display}\n![](corse-sardaigne_files/figure-html/hm-1-1.png){width=100%}\n:::\n:::\n\n\n---\n\n## Cas 2 — λ = 0.02 · R ~ Exp(1/μ)\n\n\n::: {.cell}\n::: {.cell-output-display}\n![](corse-sardaigne_files/figure-html/sim-2-1.png){width=100%}\n:::\n:::\n\n\n\n::: {.cell}\n::: {.cell-output-display}\n![](corse-sardaigne_files/figure-html/hm-2-1.png){width=100%}\n:::\n:::\n\n\n---\n\n## Cas 3 — λ = 0.005 · R constant\n\n\n::: {.cell}\n::: {.cell-output-display}\n![](corse-sardaigne_files/figure-html/sim-3-1.png){width=100%}\n:::\n:::\n\n\n\n::: {.cell}\n::: {.cell-output-display}\n![](corse-sardaigne_files/figure-html/hm-3-1.png){width=100%}\n:::\n:::\n\n\n---\n\n## Cas 4 — λ = 0.02 · R constant\n\n\n::: {.cell}\n::: {.cell-output-display}\n![](corse-sardaigne_files/figure-html/sim-4-1.png){width=100%}\n:::\n:::\n\n\n\n::: {.cell}\n::: {.cell-output-display}\n![](corse-sardaigne_files/figure-html/hm-4-1.png){width=100%}\n:::\n:::\n\n\n---\n\n## Résumé\n\n\n::: {.cell}\n::: {.cell-output-display}\n\n\n|Cas                      | Points simulés| % couvert (sim.)| % couvert (théorique)|\n|:------------------------|--------------:|----------------:|---------------------:|\n|λ = 0.005 · R ~ Exp(1/μ) |            231|             55.8|                  54.4|\n|λ = 0.02 · R ~ Exp(1/μ)  |            886|             93.5|                  95.7|\n|λ = 0.005 · R constant   |            231|             32.5|                  32.5|\n|λ = 0.02 · R constant    |            886|             75.8|                  79.2|\n\n\n:::\n:::\n\n",
+    "supporting": [
+      "corse-sardaigne_files"
+    ],
+    "filters": [
+      "rmarkdown/pagebreak.lua"
+    ],
+    "includes": {},
+    "engineDependencies": {},
+    "preserve": {},
+    "postProcess": true
+  }
+}

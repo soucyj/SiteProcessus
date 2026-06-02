@@ -1,0 +1,45 @@
+---
+title: "Processus Booléen sur carte"
+---
+
+## Modèle
+
+Un **processus Booléen** (ou modèle de disques aléatoires) est un modèle de géométrie stochastique simple :
+
+1. Les centres des disques suivent un **processus de Poisson** d'intensité $\lambda$ sur la zone de terre.
+2. Chaque centre reçoit un rayon $R$ tiré indépendamment selon une loi choisie.
+3. La **couverture** d'une cellule de terre est l'événement qu'elle soit contenue dans au moins un disque.
+
+La proportion de terre couverte converge, quand la résolution augmente, vers :
+
+$$
+p_{\text{couv}} = 1 - e^{-\lambda \cdot \pi \mathbb{E}[R^2]}
+$$
+
+## Paramètres explorés
+
+Chaque scénario présente **4 cas de figure** issus de la combinaison de deux niveaux d'intensité et deux lois de rayon :
+
+| Cas | Intensité $\lambda$ | Loi du rayon |
+|:---:|:---:|:---|
+| 1 | 0.005 | $R \sim \text{Exp}(1/\mu)$ |
+| 2 | 0.02  | $R \sim \text{Exp}(1/\mu)$ |
+| 3 | 0.005 | $R = \mu$ (constant) |
+| 4 | 0.02  | $R = \mu$ (constant) |
+
+L'espérance du rayon est fixée à $\mu = 5$ cellules dans tous les cas.
+Les deux lois ont la même espérance $\mathbb{E}[R]$, mais des seconds moments différents :
+$\mathbb{E}[R^2_{\text{Exp}}] = 2\mu^2$ contre $\mathbb{E}[R^2_{\text{const}}] = \mu^2$,
+ce qui se traduit par une couverture théoriquement plus élevée avec la loi exponentielle.
+
+## Scénarios
+
+- [**Corse & Sardaigne**](scenarios/corse-sardaigne.qmd) — deux îles méditerranéennes entourées d'océan
+- [**Hawaï**](scenarios/hawai.qmd) — grande île volcanique compacte
+- [**Nord Québec**](scenarios/nord-quebec.qmd) — territoire continental parsemé de lacs
+
+## Code source
+
+Le dépôt contient également un outil interactif (Shiny) permettant d'uploader
+une carte personnalisée et d'explorer librement les paramètres.
+Voir la page [Utilisation locale](local/index.qmd).

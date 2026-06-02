@@ -1,0 +1,442 @@
+---
+title: "Processus Booléen sur carte"
+format:
+  html:
+    page-layout: full
+    theme: flatly
+server: shiny
+---
+
+```{r setup}
+#| include: false
+library(shiny)
+library(png)
+library(ggplot2)
+library(dplyr)
+library(plotly)
+```
+
+:::: {.columns}
+
+::: {.column width="28%"}
+
+### Image source
+
+```{r}
+#| echo: false
+fileInput("carte", NULL,
+          accept      = ".png",
+          buttonLabel = "Choisir…",
+          placeholder = "Aucun fichier")
+```
+
+---
+
+### Paramètres communs
+
+```{r}
+#| echo: false
+sliderInput("lambda", "Intensité λ  (pts / cellule de terre)",
+            min = 0.001, max = 0.05, value = 0.01, step = 0.001)
+
+selectInput("loi_rayon", "Loi du rayon",
+            choices = c("Constant"      = "constant",
+                        "Uniforme [0, 2R]" = "uniforme",
+                        "Exponentielle" = "expo"),
+            selected = "expo")
+
+sliderInput("mu_rayon", "Espérance E[R]  (cellules)",
+            min = 1, max = 30, value = 3, step = 1)
+
+numericInput("graine", "Graine aléatoire", value = 42, min = 1, max = 99999)
+```
+
+---
+
+### Simulation unique
+
+```{r}
+#| echo: false
+sliderInput("n_cellules", "Cellules (résolution)",
+            min = 10000, max = 200000, value = 100000, step = 10000)
+
+actionButton("simuler", "▶  Simuler",
+             class = "btn-primary btn-lg",
+             style = "width:100%; margin-top:4px;")
+```
+
+---
+
+### Heatmap (N répétitions)
+
+```{r}
+#| echo: false
+numericInput("n_sim", "Nombre de simulations", value = 200,
+             min = 10, max = 5000, step = 10)
+
+sliderInput("n_cel_hm", "Cellules heatmap",
+            min = 5000, max = 50000, value = 10000, step = 5000)
+
+helpText("ℹ︎ 200 sims × 10 000 cel. ≈ 1 s.
+          1000 sims × 10 000 cel. ≈ 3 s.")
+
+actionButton("simuler_hm", "▶  Heatmap",
+             class = "btn-success btn-lg",
+             style = "width:100%; margin-top:4px;")
+```
+
+---
+
+```{r}
+#| echo: false
+verbatimTextOutput("stats")
+```
+
+:::
+
+::: {.column width="2%"}
+:::
+
+::: {.column width="70%"}
+
+::: {.panel-tabset}
+
+## Région originale
+
+```{r}
+#| echo: false
+plotOutput("avant", height = "420px")
+```
+
+## Après processus
+
+```{r}
+#| echo: false
+plotOutput("apres", height = "420px")
+```
+
+## Heatmap
+
+```{r}
+#| echo: false
+plotOutput("heatmap", height = "420px")
+```
+
+## Surface 3D
+
+```{r}
+#| echo: false
+plotlyOutput("surface3d", height = "520px")
+```
+
+:::
+
+:::
+
+::::
+
+```{r}
+#| context: server
+
+PAL_DISCRET <- c("Eau" = "#2E86C1", "Terre" = "#27AE60", "Couvert" = "#C0392B")
+
+# ── Fonction utilitaire : construire la grille depuis l'image ──────────────────
+construire_grille <- function(datapath, n_cibles) {
+  img_raw <- readPNG(datapath)
+  validate(need(length(dim(img_raw)) == 3 && dim(img_raw)[3] >= 3,
+                "Image couleur (RGB / RGBA) requise."))
+  H <- nrow(img_raw)
+  W <- ncol(img_raw)
+  n <- round(sqrt(n_cibles * W / H))
+  m <- round(n_cibles / n)
+
+  src_rows <- pmax(1L, pmin(H, as.integer(round(seq(1, H, length.out = m)))))
+  src_cols <- pmax(1L, pmin(W, as.integer(round(seq(1, W, length.out = n)))))
+
+  R_mat <- img_raw[src_rows, src_cols, 1L] * 255
+  G_mat <- img_raw[src_rows, src_cols, 2L] * 255
+  B_mat <- img_raw[src_rows, src_cols, 3L] * 255
+
+  grille <- matrix(ifelse((B_mat - G_mat > 10) & (R_mat < 190), 0L, 1L),
+                   nrow = m, ncol = n)
+
+  cells        <- expand.grid(ligne = seq_len(m), col = seq_len(n))
+  cells$cx     <- cells$col   - 0.5
+  cells$cy     <- cells$ligne - 0.5
+  cells$type   <- as.vector(grille)
+  list(cells = cells, m = m, n = n)
+}
+
+# ── Fonction utilitaire : une simulation, retourne vecteur logique ─────────────
+# loi_rayon : "constant" | "uniforme" | "expo"
+# mu_rayon  : espérance E[R] dans tous les cas
+une_simulation <- function(terre_cx, terre_cy, n_terre, lambda, mu_rayon, loi_rayon) {
+  n_pts <- rpois(1, lambda * n_terre)
+  couv  <- logical(n_terre)
+  if (n_pts == 0L) return(couv)
+
+  tires <- sample(n_terre, n_pts, replace = TRUE)
+  px    <- terre_cx[tires] + runif(n_pts, -0.5, 0.5)
+  py    <- terre_cy[tires] + runif(n_pts, -0.5, 0.5)
+
+  # Rayons selon la loi choisie — E[r] = mu_rayon dans les trois cas
+  pr <- switch(loi_rayon,
+    constant  = rep(mu_rayon, n_pts),               # r ≡ R
+    uniforme  = runif(n_pts, 0, 2 * mu_rayon),      # U(0, 2R) → E = R
+    expo      = rexp(n_pts, rate = 1 / mu_rayon)    # Exp(1/R) → E = R
+  )
+
+  CHUNK <- 50L
+  for (s in seq(1L, n_pts, by = CHUNK)) {
+    idx  <- s:min(s + CHUNK - 1L, n_pts)
+    dx   <- outer(px[idx], terre_cx, "-")
+    dy   <- outer(py[idx], terre_cy, "-")
+    couv <- couv | (colSums(dx^2 + dy^2 <= pr[idx]^2) > 0L)
+  }
+  couv
+}
+
+# ── Simulation unique ──────────────────────────────────────────────────────────
+simulation <- eventReactive(input$simuler, {
+  req(input$carte)
+  withProgress(message = "Simulation…", value = 0, {
+
+    setProgress(0.1, detail = "Grille")
+    g <- construire_grille(input$carte$datapath, input$n_cellules)
+    cells <- g$cells;  m <- g$m;  n <- g$n
+
+    terre_idx <- which(cells$type == 1L)
+    n_terre   <- length(terre_idx)
+
+    setProgress(0.3, detail = "Points")
+    set.seed(input$graine)
+    pts_couv <- une_simulation(cells$cx[terre_idx], cells$cy[terre_idx],
+                               n_terre, input$lambda, input$mu_rayon,
+                               input$loi_rayon)
+
+    # Récupère n_pts et pts pour affichage
+    set.seed(input$graine)
+    n_pts <- rpois(1, input$lambda * n_terre)
+    tires <- sample(n_terre, n_pts, replace = TRUE)
+    pts   <- if (n_pts > 0L) data.frame(
+      x = cells$cx[terre_idx[tires]] + runif(n_pts, -0.5, 0.5),
+      y = cells$cy[terre_idx[tires]] + runif(n_pts, -0.5, 0.5)
+    ) else data.frame(x = numeric(0), y = numeric(0))
+
+    setProgress(0.8, detail = "Étiquettes")
+    cells$couvert              <- FALSE
+    cells$couvert[terre_idx]   <- pts_couv
+
+    cells$orig <- factor(ifelse(cells$type == 1L, "Terre", "Eau"),
+                         levels = c("Eau", "Terre"))
+    cells$bool <- factor(
+      case_when(cells$type == 0L ~ "Eau",
+                cells$couvert    ~ "Couvert",
+                TRUE             ~ "Terre"),
+      levels = c("Eau", "Terre", "Couvert"))
+
+    list(cells = cells, pts = pts, m = m, n = n,
+         n_pts = n_pts, n_terre = n_terre,
+         n_couv = sum(cells$couvert),
+         lambda = input$lambda, mu = input$mu_rayon,
+         loi = input$loi_rayon)
+  })
+})
+
+# ── Heatmap (N simulations) ────────────────────────────────────────────────────
+heatmap_sim <- eventReactive(input$simuler_hm, {
+  req(input$carte)
+  N_SIM <- input$n_sim
+
+  withProgress(message = "Heatmap en cours…", value = 0, {
+
+    setProgress(0.02, detail = "Grille heatmap")
+    g <- construire_grille(input$carte$datapath, input$n_cel_hm)
+    cells <- g$cells;  m <- g$m;  n <- g$n
+
+    terre_idx <- which(cells$type == 1L)
+    n_terre   <- length(terre_idx)
+    terre_cx  <- cells$cx[terre_idx]
+    terre_cy  <- cells$cy[terre_idx]
+
+    # Comptage des couvertures sur N_SIM répétitions
+    count <- integer(n_terre)
+    set.seed(input$graine)
+
+    for (sim in seq_len(N_SIM)) {
+      count <- count + as.integer(
+        une_simulation(terre_cx, terre_cy, n_terre, input$lambda, input$mu_rayon,
+                       input$loi_rayon)
+      )
+      if (sim %% max(1L, N_SIM %/% 40L) == 0L)
+        setProgress(0.02 + 0.96 * sim / N_SIM,
+                    detail = sprintf("%d / %d simulations", sim, N_SIM))
+    }
+
+    # Fréquence : NA pour l'eau (→ bleu), [0,1] pour la terre
+    freq <- count / N_SIM
+    cells$freq            <- NA_real_
+    cells$freq[terre_idx] <- freq
+
+    # Matrice m×n pour la surface 3D : 0 pour l'eau, freq pour la terre
+    freq_mat              <- matrix(0, m, n)
+    freq_mat[terre_idx]   <- freq
+
+    list(cells = cells, freq_mat = freq_mat,
+         m = m, n = n, N_SIM = N_SIM,
+         lambda = input$lambda, mu = input$mu_rayon,
+         loi = input$loi_rayon, n_terre = n_terre)
+  })
+})
+
+# ── Tracé discret (avant / après) ─────────────────────────────────────────────
+tracer_discret <- function(cells, fill_col, titre, m, n, pts_df = NULL) {
+  p <- ggplot(cells, aes(x = cx, y = cy, fill = .data[[fill_col]])) +
+    geom_tile(width = 1, height = 1, colour = NA) +
+    scale_fill_manual(values = PAL_DISCRET, name = NULL, drop = FALSE) +
+    scale_y_reverse(limits = c(m, 0), expand = c(0, 0)) +
+    scale_x_continuous(limits = c(0, n), expand = c(0, 0)) +
+    coord_equal() +
+    labs(title = titre, x = NULL, y = NULL) +
+    theme_minimal(base_size = 11) +
+    theme(axis.text = element_blank(), axis.ticks = element_blank(),
+          panel.grid = element_blank(), legend.position = "bottom",
+          plot.title = element_text(hjust = 0.5, face = "bold"))
+
+  if (!is.null(pts_df) && nrow(pts_df) > 0L)
+    p <- p + geom_point(data = pts_df, aes(x = x, y = y),
+                        inherit.aes = FALSE,
+                        shape = 3, size = 0.5, stroke = 0.4, colour = "white")
+  p
+}
+
+# ── Tracé heatmap ──────────────────────────────────────────────────────────────
+tracer_heatmap <- function(cells, titre, m, n) {
+  ggplot(cells, aes(x = cx, y = cy, fill = freq)) +
+    geom_tile(width = 1, height = 1, colour = NA) +
+    scale_fill_gradientn(
+      colours  = c("#27AE60", "#F1C40F", "#E67E22", "#C0392B"),
+      na.value = "#2E86C1",      # eau → bleu
+      limits   = c(0, 1),
+      name     = "Fréquence\nde couverture",
+      labels   = function(x) paste0(round(x * 100), " %")
+    ) +
+    scale_y_reverse(limits = c(m, 0), expand = c(0, 0)) +
+    scale_x_continuous(limits = c(0, n), expand = c(0, 0)) +
+    coord_equal() +
+    labs(title = titre, x = NULL, y = NULL) +
+    theme_minimal(base_size = 11) +
+    theme(axis.text = element_blank(), axis.ticks = element_blank(),
+          panel.grid = element_blank(), legend.position = "right",
+          plot.title = element_text(hjust = 0.5, face = "bold"))
+}
+
+# ── Sorties ────────────────────────────────────────────────────────────────────
+output$avant <- renderPlot({
+  sim <- simulation()
+  tracer_discret(sim$cells, "orig",
+                 sprintf("Région originale  (%d × %d = %d cellules)",
+                         sim$m, sim$n, sim$m * sim$n),
+                 sim$m, sim$n)
+})
+
+loi_label <- function(loi) switch(loi,
+  constant = "Constant",
+  uniforme = "Uniforme [0, 2R]",
+  expo     = "Exponentielle"
+)
+
+output$apres <- renderPlot({
+  sim <- simulation()
+  tracer_discret(sim$cells, "bool",
+                 sprintf("λ = %.4g, E[R] = %g cel. — %s — %d points",
+                         sim$lambda, sim$mu, loi_label(sim$loi), sim$n_pts),
+                 sim$m, sim$n, pts_df = sim$pts)
+})
+
+output$heatmap <- renderPlot({
+  sim <- heatmap_sim()
+  tracer_heatmap(sim$cells,
+                 sprintf("%d simulations — λ = %.4g, E[R] = %g cel. — %s  (%d × %d)",
+                         sim$N_SIM, sim$lambda, sim$mu,
+                         loi_label(sim$loi), sim$m, sim$n),
+                 sim$m, sim$n)
+})
+
+output$surface3d <- renderPlotly({
+  sim <- heatmap_sim()
+
+  # Inversion des lignes : ligne 1 en haut (nord), comme ggplot scale_y_reverse
+  z <- sim$freq_mat[sim$m:1, ]
+
+  # Colorscale : 0 → bleu (eau / sol non couvert), 1 → rouge (toujours couvert)
+  cscale <- list(
+    list(0,    "#2E86C1"),   # bleu  – eau & jamais couvert
+    list(0.15, "#27AE60"),   # vert  – rarement couvert
+    list(0.50, "#F1C40F"),   # jaune
+    list(0.75, "#E67E22"),   # orange
+    list(1,    "#C0392B")    # rouge – toujours couvert
+  )
+
+  plot_ly(
+    z          = z,
+    type       = "surface",
+    colorscale = cscale,
+    cmin = 0, cmax = 1,
+    colorbar   = list(title = "Fréquence",
+                      tickformat = ".0%")
+  ) |>
+    layout(
+      title = list(
+        text = sprintf("%d simulations — λ=%.4g, E[R]=%g cel. — %s",
+                       sim$N_SIM, sim$lambda, sim$mu, loi_label(sim$loi)),
+        font = list(size = 13)
+      ),
+      scene = list(
+        aspectratio = list(x = sim$n / max(sim$m, sim$n),
+                           y = sim$m / max(sim$m, sim$n),
+                           z = 0.4),
+        xaxis = list(title = "", showticklabels = FALSE, showgrid = FALSE),
+        yaxis = list(title = "", showticklabels = FALSE, showgrid = FALSE),
+        zaxis = list(title = "Fréquence", range = c(0, 1),
+                     tickformat = ".0%")
+      )
+    )
+})
+
+output$stats <- renderText({
+  # Affiche les stats de la dernière action effectuée
+  if (isTruthy(input$simuler_hm) &&
+      (!isTruthy(input$simuler) || input$simuler_hm >= input$simuler)) {
+    sim <- heatmap_sim()
+    sprintf(paste0("── Heatmap ──────────────\n",
+                   "Simulations  : %d\n",
+                   "Grille       : %d × %d\n",
+                   "Terre        : %d cellules\n",
+                   "Eau          : %d cellules\n",
+                   "λ            : %.4g\n",
+                   "E[R]         : %g cellules\n",
+                   "Loi rayon    : %s"),
+            sim$N_SIM, sim$m, sim$n, sim$n_terre,
+            sim$m * sim$n - sim$n_terre,
+            sim$lambda, sim$mu, loi_label(sim$loi))
+  } else if (isTruthy(input$simuler)) {
+    sim <- simulation()
+    sprintf(paste0("── Simulation unique ────\n",
+                   "Grille       : %d × %d\n",
+                   "Terre        : %d cellules\n",
+                   "Eau          : %d cellules\n",
+                   "Points (N)   : %d\n",
+                   "Couverte     : %.1f %% de la terre\n",
+                   "λ            : %.4g\n",
+                   "E[R]         : %g cellules\n",
+                   "Loi rayon    : %s"),
+            sim$m, sim$n, sim$n_terre,
+            sim$m * sim$n - sim$n_terre,
+            sim$n_pts, 100 * sim$n_couv / sim$n_terre,
+            sim$lambda, sim$mu, loi_label(sim$loi))
+  } else {
+    "En attente d'une simulation…"
+  }
+})
+```
